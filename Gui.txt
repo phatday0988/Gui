@@ -1,1 +1,229 @@
 
+local Plrs, UIS, RS = game:GetService("Players"), game:GetService("UserInputService"), game:GetService("RunService")
+local lp, C3, U2 = Plrs.LocalPlayer, Color3.fromRGB, UDim2.new
+local ok, cg = pcall(function() return game:GetService("CoreGui") end)
+local pg = (ok and cg) or lp:WaitForChild("PlayerGui")
+
+local BG_DARK, BG_MAIN, BG_TOP, BG_BTN, BG_IN = C3(22,24,31), C3(28,30,38), C3(38,41,52), C3(48,53,68), C3(36,39,50)
+local BLUE, GREEN, RED = C3(65,130,230), C3(46,135,85), C3(220,65,65)
+
+local function corner(o, r, s)
+	local c = Instance.new("UICorner")
+	c.CornerRadius = UDim.new(s or 0, r or 6)
+	c.Parent = o
+	return c
+end
+
+local function stroke(o, col, th)
+	local s = Instance.new("UIStroke")
+	s.Color = col or C3(60,65,82)
+	s.Thickness = th or 1.5
+	s.ApplyStrokeMode = Enum.ApplyStrokeMode.Border
+	s.Parent = o
+	return s
+end
+
+local function mk(cls, props, par, r)
+	local o = Instance.new(cls)
+	for k, v in pairs(props) do o[k] = v end
+	if r ~= nil then corner(o, r) end
+	o.Parent = par
+	return o
+end
+
+local function makeDrag(h, t, cb)
+	local dg, di, ds, sp
+	h.InputBegan:Connect(function(i)
+		if i.UserInputType == Enum.UserInputType.MouseButton1 or i.UserInputType == Enum.UserInputType.Touch then
+			dg = true; ds = i.Position; sp = t.Position
+			if cb then cb(false) end
+			i.Changed:Connect(function() if i.UserInputState == Enum.UserInputState.End then dg = false end end)
+		end
+	end)
+	h.InputChanged:Connect(function(i)
+		if i.UserInputType == Enum.UserInputType.MouseMovement or i.UserInputType == Enum.UserInputType.Touch then di = i end
+	end)
+	UIS.InputChanged:Connect(function(i)
+		if i == di and dg and t and t.Parent then
+			local d = i.Position - ds
+			if d.Magnitude > 5 and cb then cb(true) end
+			t.Position = U2(sp.X.Scale, sp.X.Offset + d.X, sp.Y.Scale, sp.Y.Offset + d.Y)
+		end
+	end)
+end
+
+local Lib = {}
+
+function Lib:CreateWindow(cfg)
+	cfg = cfg or {}
+	local gName = cfg.Name or "CustomHubGUI"
+	if pg:FindFirstChild(gName) then pg[gName]:Destroy() end
+
+	local sg = mk("ScreenGui", {Name = gName, ResetOnSpawn = false, ZIndexBehavior = Enum.ZIndexBehavior.Sibling}, pg)
+	local main = mk("Frame", {
+		Size = U2(0, cfg.Width or 260, 0, 34),
+		Position = cfg.Pos or U2(0.5, -130, 0.35, 0),
+		BackgroundColor3 = BG_MAIN,
+		BorderSizePixel = 0,
+		AutomaticSize = Enum.AutomaticSize.Y
+	}, sg, 9)
+	local mScale = mk("UIScale", {Scale = 1}, main)
+	stroke(main)
+	mk("UIListLayout", {SortOrder = Enum.SortOrder.LayoutOrder}, main)
+
+	local top = mk("Frame", {Size = U2(1, 0, 0, 32), BackgroundColor3 = BG_TOP, BorderSizePixel = 0, LayoutOrder = 1}, main, 9)
+	local title = mk("TextLabel", {
+		Size = U2(1, -68, 1, 0), Position = U2(0, 10, 0, 0), BackgroundTransparency = 1,
+		Text = cfg.Title or "WINDOW", TextColor3 = C3(255,255,255),
+		Font = Enum.Font.GothamBlack, TextSize = 13, TextXAlignment = Enum.TextXAlignment.Left
+	}, top)
+
+	local gradConn
+	if cfg.Rainbow ~= false then
+		local grad = mk("UIGradient", {Color = ColorSequence.new({
+			ColorSequenceKeypoint.new(0, C3(255,65,65)), ColorSequenceKeypoint.new(0.2, C3(255,200,50)),
+			ColorSequenceKeypoint.new(0.4, C3(65,235,110)), ColorSequenceKeypoint.new(0.6, C3(60,200,255)),
+			ColorSequenceKeypoint.new(0.8, C3(130,95,255)), ColorSequenceKeypoint.new(1, C3(245,75,210))
+		})}, title)
+		gradConn = RS.RenderStepped:Connect(function(dt) grad.Rotation = (grad.Rotation + dt * 90) % 360 end)
+	end
+
+	local minB = mk("TextButton", {Size = U2(0,22,0,22), Position = U2(1,-52,0.5,-11), BackgroundColor3 = BLUE, Text = "-", TextColor3 = C3(255,255,255), Font = Enum.Font.GothamBold, TextSize = 14}, top, 5)
+	local clsB = mk("TextButton", {Size = U2(0,22,0,22), Position = U2(1,-26,0.5,-11), BackgroundColor3 = RED, Text = "X", TextColor3 = C3(255,255,255), Font = Enum.Font.GothamBold, TextSize = 12}, top, 5)
+	makeDrag(top, main)
+
+	local body = mk("Frame", {Size = U2(1,0,0,0), BackgroundTransparency = 1, AutomaticSize = Enum.AutomaticSize.Y, LayoutOrder = 2}, main)
+	mk("UIPadding", {PaddingTop = UDim.new(0,6), PaddingBottom = UDim.new(0,8), PaddingLeft = UDim.new(0,8), PaddingRight = UDim.new(0,8)}, body)
+	mk("UIListLayout", {SortOrder = Enum.SortOrder.LayoutOrder, Padding = UDim.new(0,5)}, body)
+
+	local tabBar = mk("Frame", {Size = U2(1,0,0,24), BackgroundColor3 = BG_DARK, Visible = false, LayoutOrder = 1}, body, 6)
+	local tabHolder = mk("Frame", {Size = U2(1,0,0,0), BackgroundTransparency = 1, AutomaticSize = Enum.AutomaticSize.Y, LayoutOrder = 2}, body)
+
+	local isMin = false
+	minB.MouseButton1Click:Connect(function() isMin = not isMin; body.Visible = not isMin; minB.Text = isMin and "+" or "-" end)
+
+	local ov = mk("Frame", {Size = U2(1,0,1,0), BackgroundColor3 = C3(0,0,0), BackgroundTransparency = 0.45, Visible = false, ZIndex = 20}, sg)
+	local box = mk("Frame", {Size = U2(0,220,0,98), Position = U2(0.5,-110,0.5,-49), BackgroundColor3 = C3(32,35,45), ZIndex = 21}, ov, 9)
+	stroke(box, C3(75,80,100))
+	local ovTxt = mk("TextLabel", {Size = U2(1,-16,0,42), Position = U2(0,8,0,8), BackgroundTransparency = 1, Text = "", TextColor3 = C3(245,245,250), Font = Enum.Font.GothamBold, TextSize = 12, TextWrapped = true, ZIndex = 22}, box)
+	local yesB = mk("TextButton", {Size = U2(0.42,0,0,26), Position = U2(0.06,0,1,-34), BackgroundColor3 = RED, Text = "Có", TextColor3 = C3(255,255,255), Font = Enum.Font.GothamBold, TextSize = 12, ZIndex = 22}, box, 6)
+	local noB = mk("TextButton", {Size = U2(0.42,0,0,26), Position = U2(0.52,0,1,-34), BackgroundColor3 = C3(65,70,88), Text = "Không", TextColor3 = C3(255,255,255), Font = Enum.Font.GothamBold, TextSize = 12, ZIndex = 22}, box, 6)
+	local okB = mk("TextButton", {Size = U2(0.5,0,0,26), Position = U2(0.25,0,1,-34), BackgroundColor3 = BLUE, Text = "OK", TextColor3 = C3(255,255,255), Font = Enum.Font.GothamBold, TextSize = 12, Visible = false, ZIndex = 22}, box, 6)
+
+	local Win = {Gui = sg, Main = main}
+	function Win:Alert(msg) ovTxt.Text = msg; yesB.Visible = false; noB.Visible = false; okB.Visible = true; ov.Visible = true end
+	function Win:SetScale(pct) mScale.Scale = math.clamp(pct, 50, 200) / 100 end
+	function Win:Destroy() if gradConn then gradConn:Disconnect() end if cfg.OnClose then pcall(cfg.OnClose) end sg:Destroy() end
+
+	clsB.MouseButton1Click:Connect(function() ovTxt.Text = cfg.CloseText or "Bạn có muốn đóng không?"; yesB.Visible = true; noB.Visible = true; okB.Visible = false; ov.Visible = true end)
+	yesB.MouseButton1Click:Connect(function() Win:Destroy() end)
+	noB.MouseButton1Click:Connect(function() ov.Visible = false end)
+	okB.MouseButton1Click:Connect(function() ov.Visible = false end)
+
+	local tabs = {}
+	function Win:AddTab(tName)
+		local idx = #tabs + 1
+		local page = mk("Frame", {Size = U2(1,0,0,0), BackgroundTransparency = 1, AutomaticSize = Enum.AutomaticSize.Y, Visible = (idx == 1)}, tabHolder)
+		mk("UIListLayout", {SortOrder = Enum.SortOrder.LayoutOrder, Padding = UDim.new(0,5)}, page)
+		local tBtn = mk("TextButton", {Size = U2(1,0,1,-4), BackgroundColor3 = (idx == 1) and BLUE or BG_IN, Text = tName, TextColor3 = (idx == 1) and C3(255,255,255) or C3(185,190,205), Font = Enum.Font.GothamBold, TextSize = 10}, tabBar, 5)
+		table.insert(tabs, {Btn = tBtn, Page = page})
+		tabBar.Visible = (#tabs > 1)
+		for i, t in ipairs(tabs) do
+			local w = 1 / #tabs
+			t.Btn.Size = U2(w, -3, 1, -4)
+			t.Btn.Position = U2((i - 1) * w, 1.5, 0, 2)
+		end
+		tBtn.MouseButton1Click:Connect(function()
+			for _, t in ipairs(tabs) do
+				local act = (t.Btn == tBtn)
+				t.Page.Visible = act
+				t.Btn.BackgroundColor3 = act and BLUE or BG_IN
+				t.Btn.TextColor3 = act and C3(255,255,255) or C3(185,190,205)
+			end
+		end)
+
+		local Tab, ord = {}, 0
+		local function nextOrd() ord += 1; return ord end
+
+		function Tab:Button(txt, col, cb)
+			local b = mk("TextButton", {Size = U2(1,0,0,28), BackgroundColor3 = col or BG_BTN, Text = txt, TextColor3 = C3(255,255,255), Font = Enum.Font.GothamBold, TextSize = 11, LayoutOrder = nextOrd()}, page, 6)
+			b.MouseButton1Click:Connect(function() if cb then cb(b) end end)
+			return b
+		end
+
+		function Tab:Toggle(txt, def, cb)
+			local st = def or false
+			local b = mk("TextButton", {Size = U2(1,0,0,28), BackgroundColor3 = st and GREEN or BG_BTN, Text = txt .. ": " .. (st and "ON" or "OFF"), TextColor3 = C3(255,255,255), Font = Enum.Font.GothamBold, TextSize = 11, LayoutOrder = nextOrd()}, page, 6)
+			local function set(v) st = v; b.BackgroundColor3 = st and GREEN or BG_BTN; b.Text = txt .. ": " .. (st and "ON" or "OFF"); if cb then cb(st) end end
+			b.MouseButton1Click:Connect(function() set(not st) end)
+			return {Set = set, Get = function() return st end}
+		end
+
+		function Tab:Row(items)
+			local r = mk("Frame", {Size = U2(1,0,0,28), BackgroundTransparency = 1, LayoutOrder = nextOrd()}, page)
+			local n = #items
+			for i, it in ipairs(items) do
+				local w = 1 / n
+				if it.Type == "Toggle" then
+					local st = it.Default or false
+					local b = mk("TextButton", {Size = U2(w,-3,1,0), Position = U2((i-1)*w,1.5,0,0), BackgroundColor3 = st and GREEN or BG_BTN, Text = it.Text..": "..(st and "ON" or "OFF"), TextColor3 = C3(255,255,255), Font = Enum.Font.GothamBold, TextSize = 10}, r, 6)
+					b.MouseButton1Click:Connect(function() st = not st; b.BackgroundColor3 = st and GREEN or BG_BTN; b.Text = it.Text..": "..(st and "ON" or "OFF"); if it.Callback then it.Callback(st, b) end end)
+				else
+					local b = mk("TextButton", {Size = U2(w,-3,1,0), Position = U2((i-1)*w,1.5,0,0), BackgroundColor3 = it.Color or BG_BTN, Text = it.Text, TextColor3 = C3(255,255,255), Font = Enum.Font.GothamBold, TextSize = 10}, r, 6)
+					b.MouseButton1Click:Connect(function() if it.Callback then it.Callback(b) end end)
+				end
+			end
+		end
+
+		function Tab:Input(ph, btnTxt, cb)
+			local f = mk("Frame", {Size = U2(1,0,0,28), BackgroundColor3 = BG_DARK, LayoutOrder = nextOrd()}, page, 6)
+			local tb = mk("TextBox", {Size = U2(1,-56,1,-6), Position = U2(0,4,0,3), BackgroundColor3 = BG_IN, PlaceholderText = ph, PlaceholderColor3 = C3(140,145,160), Text = "", TextColor3 = C3(255,255,255), Font = Enum.Font.Gotham, TextSize = 11, ClearTextOnFocus = false}, f, 5)
+			local ok = mk("TextButton", {Size = U2(0,46,1,-6), Position = U2(1,-50,0,3), BackgroundColor3 = BLUE, Text = btnTxt or "OK", TextColor3 = C3(255,255,255), Font = Enum.Font.GothamBold, TextSize = 11}, f, 5)
+			local function sub() if cb then cb(tb.Text, tb) end end
+			ok.MouseButton1Click:Connect(sub)
+			tb.FocusLost:Connect(function(e) if e then sub() end end)
+			return tb
+		end
+
+		function Tab:Dropdown(txt, getItems, multi, onChange)
+			local open, sel = false, {}
+			local btn = mk("TextButton", {Size = U2(1,0,0,28), BackgroundColor3 = BG_BTN, Text = txt .. "  ▼", TextColor3 = C3(255,255,255), Font = Enum.Font.GothamSemibold, TextSize = 11, LayoutOrder = nextOrd()}, page, 6)
+			local list = mk("ScrollingFrame", {Size = U2(1,0,0,95), BackgroundColor3 = BG_DARK, BorderSizePixel = 0, ScrollBarThickness = 4, CanvasSize = U2(), AutomaticCanvasSize = Enum.AutomaticSize.Y, Visible = false, LayoutOrder = nextOrd()}, page, 6)
+			mk("UIPadding", {PaddingTop = UDim.new(0,4), PaddingBottom = UDim.new(0,4), PaddingLeft = UDim.new(0,4), PaddingRight = UDim.new(0,4)}, list)
+			mk("UIListLayout", {SortOrder = Enum.SortOrder.LayoutOrder, Padding = UDim.new(0,3)}, list)
+
+			local function refresh()
+				for _, c in ipairs(list:GetChildren()) do if c:IsA("GuiObject") then c:Destroy() end end
+				local items = getItems() or {}
+				if #items == 0 then
+					mk("TextLabel", {Size = U2(1,0,0,24), BackgroundTransparency = 1, Text = "Danh sách trống", TextColor3 = C3(160,165,180), Font = Enum.Font.Gotham, TextSize = 11}, list)
+					return
+				end
+				for _, it in ipairs(items) do
+					local val = type(it) == "table" and it.Value or it
+					local lbl = type(it) == "table" and it.Label or tostring(it)
+					local ib = mk("TextButton", {Size = U2(1,-4,0,23), BackgroundColor3 = sel[val] and GREEN or BG_IN, Text = (sel[val] and "✓ " or "   ") .. lbl, TextColor3 = C3(255,255,255), Font = Enum.Font.Gotham, TextSize = 11, TextXAlignment = Enum.TextXAlignment.Left}, list, 5)
+					mk("UIPadding", {PaddingLeft = UDim.new(0,6)}, ib)
+					ib.MouseButton1Click:Connect(function()
+						if multi then sel[val] = not sel[val] or nil else table.clear(sel); sel[val] = true end
+						refresh()
+						if onChange then onChange(sel, val) end
+					end)
+				end
+			end
+
+			btn.MouseButton1Click:Connect(function()
+				open = not open; list.Visible = open
+				btn.Text = txt .. (open and "  ▲" or "  ▼")
+				if open then refresh() end
+			end)
+			return {Refresh = refresh, Selected = sel, SetOpen = function(v) open = v; list.Visible = v; btn.Text = txt .. (v and "  ▲" or "  ▼"); if v then refresh() end end}
+		end
+
+		return Tab
+	end
+
+	return Win
+end
+
+return Lib
