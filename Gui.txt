@@ -58,7 +58,7 @@ function Lib:CreateFloatButton(cfg)
 	local gName = cfg.Name or "FloatingCircleGUI"
 	if pg:FindFirstChild(gName) then return nil end
 	local sg = mk("ScreenGui", {Name = gName, ResetOnSpawn = false, ZIndexBehavior = Enum.ZIndexBehavior.Sibling}, pg)
-	local sz = cfg.Size or 56
+	local sz = cfg.Size or 54
 	local btn = mk("TextButton", {
 		Size = U2(0, sz, 0, sz),
 		Position = cfg.Pos or U2(0.8, 0, 0.5, 0),
@@ -66,18 +66,18 @@ function Lib:CreateFloatButton(cfg)
 		Text = cfg.Text or "Btn",
 		TextColor3 = C3(255,255,255),
 		Font = Enum.Font.GothamBold,
-		TextSize = 13
+		TextSize = 12
 	}, sg)
 	corner(btn, 0, 1)
 	stroke(btn, C3(80,85,105), 1.5)
 	local xb = mk("TextButton", {
-		Size = U2(0, 18, 0, 18),
-		Position = U2(1, -16, 0, -2),
+		Size = U2(0, 17, 0, 17),
+		Position = U2(1, -15, 0, -2),
 		BackgroundColor3 = C3(30,32,40),
 		Text = "X",
 		TextColor3 = C3(255,255,255),
 		Font = Enum.Font.GothamBold,
-		TextSize = 10
+		TextSize = 9
 	}, btn)
 	corner(xb, 0, 1)
 	local moved = false
@@ -99,21 +99,21 @@ function Lib:CreateWindow(cfg)
 
 	local sg = mk("ScreenGui", {Name = gName, ResetOnSpawn = false, ZIndexBehavior = Enum.ZIndexBehavior.Sibling}, pg)
 	local main = mk("Frame", {
-		Size = U2(0, cfg.Width or 260, 0, 34),
-		Position = cfg.Pos or U2(0.5, -130, 0.35, 0),
+		Size = U2(0, cfg.Width or 255, 0, 30),
+		Position = cfg.Pos or U2(0.5, -127, 0.35, 0),
 		BackgroundColor3 = BG_MAIN,
 		BorderSizePixel = 0,
 		AutomaticSize = Enum.AutomaticSize.Y
-	}, sg, 9)
+	}, sg, 8)
 	local mScale = mk("UIScale", {Scale = 1}, main)
 	stroke(main)
 	mk("UIListLayout", {SortOrder = Enum.SortOrder.LayoutOrder}, main)
 
-	local top = mk("Frame", {Size = U2(1, 0, 0, 32), BackgroundColor3 = BG_TOP, BorderSizePixel = 0, LayoutOrder = 1}, main, 9)
+	local top = mk("Frame", {Size = U2(1, 0, 0, 29), BackgroundColor3 = BG_TOP, BorderSizePixel = 0, LayoutOrder = 1}, main, 8)
 	local title = mk("TextLabel", {
-		Size = U2(1, -68, 1, 0), Position = U2(0, 10, 0, 0), BackgroundTransparency = 1,
+		Size = U2(1, -62, 1, 0), Position = U2(0, 9, 0, 0), BackgroundTransparency = 1,
 		Text = cfg.Title or "WINDOW", TextColor3 = C3(255,255,255),
-		Font = Enum.Font.GothamBlack, TextSize = 13, TextXAlignment = Enum.TextXAlignment.Left
+		Font = Enum.Font.GothamBlack, TextSize = 12, TextXAlignment = Enum.TextXAlignment.Left
 	}, top)
 
 	local gradConn
@@ -126,27 +126,27 @@ function Lib:CreateWindow(cfg)
 		gradConn = RS.RenderStepped:Connect(function(dt) grad.Rotation = (grad.Rotation + dt * 90) % 360 end)
 	end
 
-	local minB = mk("TextButton", {Size = U2(0,22,0,22), Position = U2(1,-52,0.5,-11), BackgroundColor3 = BLUE, Text = "-", TextColor3 = C3(255,255,255), Font = Enum.Font.GothamBold, TextSize = 14}, top, 5)
-	local clsB = mk("TextButton", {Size = U2(0,22,0,22), Position = U2(1,-26,0.5,-11), BackgroundColor3 = RED, Text = "X", TextColor3 = C3(255,255,255), Font = Enum.Font.GothamBold, TextSize = 12}, top, 5)
+	local minB = mk("TextButton", {Size = U2(0,20,0,20), Position = U2(1,-48,0.5,-10), BackgroundColor3 = BLUE, Text = "-", TextColor3 = C3(255,255,255), Font = Enum.Font.GothamBold, TextSize = 13}, top, 5)
+	local clsB = mk("TextButton", {Size = U2(0,20,0,20), Position = U2(1,-24,0.5,-10), BackgroundColor3 = RED, Text = "X", TextColor3 = C3(255,255,255), Font = Enum.Font.GothamBold, TextSize = 11}, top, 5)
 	makeDrag(top, main)
 
 	local body = mk("Frame", {Size = U2(1,0,0,0), BackgroundTransparency = 1, AutomaticSize = Enum.AutomaticSize.Y, LayoutOrder = 2}, main)
-	mk("UIPadding", {PaddingTop = UDim.new(0,6), PaddingBottom = UDim.new(0,8), PaddingLeft = UDim.new(0,8), PaddingRight = UDim.new(0,8)}, body)
-	mk("UIListLayout", {SortOrder = Enum.SortOrder.LayoutOrder, Padding = UDim.new(0,5)}, body)
+	mk("UIPadding", {PaddingTop = UDim.new(0,5), PaddingBottom = UDim.new(0,6), PaddingLeft = UDim.new(0,7), PaddingRight = UDim.new(0,7)}, body)
+	mk("UIListLayout", {SortOrder = Enum.SortOrder.LayoutOrder, Padding = UDim.new(0,4)}, body)
 
-	local tabBar = mk("Frame", {Size = U2(1,0,0,22), BackgroundColor3 = BG_DARK, Visible = false, LayoutOrder = 1}, body, 6)
+	local tabBar = mk("Frame", {Size = U2(1,0,0,20), BackgroundColor3 = BG_DARK, Visible = false, LayoutOrder = 1}, body, 5)
 	local tabHolder = mk("Frame", {Size = U2(1,0,0,0), BackgroundTransparency = 1, AutomaticSize = Enum.AutomaticSize.Y, LayoutOrder = 2}, body)
 
 	local isMin = false
 	minB.MouseButton1Click:Connect(function() isMin = not isMin; body.Visible = not isMin; minB.Text = isMin and "+" or "-" end)
 
 	local ov = mk("Frame", {Size = U2(1,0,1,0), BackgroundColor3 = C3(0,0,0), BackgroundTransparency = 0.45, Visible = false, ZIndex = 20}, sg)
-	local box = mk("Frame", {Size = U2(0,220,0,98), Position = U2(0.5,-110,0.5,-49), BackgroundColor3 = C3(32,35,45), ZIndex = 21}, ov, 9)
+	local box = mk("Frame", {Size = U2(0,210,0,92), Position = U2(0.5,-105,0.5,-46), BackgroundColor3 = C3(32,35,45), ZIndex = 21}, ov, 8)
 	stroke(box, C3(75,80,100))
-	local ovTxt = mk("TextLabel", {Size = U2(1,-16,0,42), Position = U2(0,8,0,8), BackgroundTransparency = 1, Text = "", TextColor3 = C3(245,245,250), Font = Enum.Font.GothamBold, TextSize = 12, TextWrapped = true, ZIndex = 22}, box)
-	local yesB = mk("TextButton", {Size = U2(0.42,0,0,26), Position = U2(0.06,0,1,-34), BackgroundColor3 = RED, Text = "Có", TextColor3 = C3(255,255,255), Font = Enum.Font.GothamBold, TextSize = 12, ZIndex = 22}, box, 6)
-	local noB = mk("TextButton", {Size = U2(0.42,0,0,26), Position = U2(0.52,0,1,-34), BackgroundColor3 = C3(65,70,88), Text = "Không", TextColor3 = C3(255,255,255), Font = Enum.Font.GothamBold, TextSize = 12, ZIndex = 22}, box, 6)
-	local okB = mk("TextButton", {Size = U2(0.5,0,0,26), Position = U2(0.25,0,1,-34), BackgroundColor3 = BLUE, Text = "OK", TextColor3 = C3(255,255,255), Font = Enum.Font.GothamBold, TextSize = 12, Visible = false, ZIndex = 22}, box, 6)
+	local ovTxt = mk("TextLabel", {Size = U2(1,-14,0,38), Position = U2(0,7,0,7), BackgroundTransparency = 1, Text = "", TextColor3 = C3(245,245,250), Font = Enum.Font.GothamBold, TextSize = 11, TextWrapped = true, ZIndex = 22}, box)
+	local yesB = mk("TextButton", {Size = U2(0.42,0,0,24), Position = U2(0.06,0,1,-31), BackgroundColor3 = RED, Text = "Có", TextColor3 = C3(255,255,255), Font = Enum.Font.GothamBold, TextSize = 11, ZIndex = 22}, box, 5)
+	local noB = mk("TextButton", {Size = U2(0.42,0,0,24), Position = U2(0.52,0,1,-31), BackgroundColor3 = C3(65,70,88), Text = "Không", TextColor3 = C3(255,255,255), Font = Enum.Font.GothamBold, TextSize = 11, ZIndex = 22}, box, 5)
+	local okB = mk("TextButton", {Size = U2(0.5,0,0,24), Position = U2(0.25,0,1,-31), BackgroundColor3 = BLUE, Text = "OK", TextColor3 = C3(255,255,255), Font = Enum.Font.GothamBold, TextSize = 11, Visible = false, ZIndex = 22}, box, 5)
 
 	local Win = {Gui = sg, Main = main}
 	function Win:Alert(msg) ovTxt.Text = msg; yesB.Visible = false; noB.Visible = false; okB.Visible = true; ov.Visible = true end
@@ -162,12 +162,12 @@ function Lib:CreateWindow(cfg)
 	function Win:AddTab(tName)
 		local idx = #tabs + 1
 		local page = mk("Frame", {Size = U2(1,0,0,0), BackgroundTransparency = 1, AutomaticSize = Enum.AutomaticSize.Y, Visible = (idx == 1)}, tabHolder)
-		mk("UIListLayout", {SortOrder = Enum.SortOrder.LayoutOrder, Padding = UDim.new(0,5)}, page)
+		mk("UIListLayout", {SortOrder = Enum.SortOrder.LayoutOrder, Padding = UDim.new(0,4)}, page)
 		local tBtn = mk("TextButton", {
 			Size = U2(1,0,1,-4), BackgroundColor3 = (idx == 1) and BLUE or BG_IN,
 			Text = tName, TextColor3 = (idx == 1) and C3(255,255,255) or C3(185,190,205),
 			Font = Enum.Font.GothamBold, TextSize = 9, ClipsDescendants = true
-		}, tabBar, 5)
+		}, tabBar, 4)
 		table.insert(tabs, {Btn = tBtn, Page = page})
 		tabBar.Visible = (#tabs > 1)
 		local pad = (#tabs >= 4) and 2 or 3
@@ -190,37 +190,37 @@ function Lib:CreateWindow(cfg)
 
 		function Tab:Label(txt)
 			local l = mk("TextLabel", {
-				Size = U2(1,0,0,22), BackgroundColor3 = BG_DARK, Text = txt or "",
-				TextColor3 = C3(220,225,235), Font = Enum.Font.GothamSemibold, TextSize = 11, LayoutOrder = nextOrd()
-			}, page, 6)
+				Size = U2(1,0,0,20), BackgroundColor3 = BG_DARK, Text = txt or "",
+				TextColor3 = C3(220,225,235), Font = Enum.Font.GothamSemibold, TextSize = 10, LayoutOrder = nextOrd()
+			}, page, 5)
 			return {Set = function(v) l.Text = v end, Obj = l}
 		end
 
 		function Tab:Button(txt, col, cb)
-			local b = mk("TextButton", {Size = U2(1,0,0,28), BackgroundColor3 = col or BG_BTN, Text = txt, TextColor3 = C3(255,255,255), Font = Enum.Font.GothamBold, TextSize = 11, LayoutOrder = nextOrd()}, page, 6)
+			local b = mk("TextButton", {Size = U2(1,0,0,25), BackgroundColor3 = col or BG_BTN, Text = txt, TextColor3 = C3(255,255,255), Font = Enum.Font.GothamBold, TextSize = 10, LayoutOrder = nextOrd()}, page, 5)
 			b.MouseButton1Click:Connect(function() if cb then cb(b) end end)
 			return b
 		end
 
 		function Tab:Toggle(txt, def, cb)
 			local st = def or false
-			local b = mk("TextButton", {Size = U2(1,0,0,28), BackgroundColor3 = st and GREEN or BG_BTN, Text = txt .. ": " .. (st and "ON" or "OFF"), TextColor3 = C3(255,255,255), Font = Enum.Font.GothamBold, TextSize = 11, LayoutOrder = nextOrd()}, page, 6)
+			local b = mk("TextButton", {Size = U2(1,0,0,25), BackgroundColor3 = st and GREEN or BG_BTN, Text = txt .. ": " .. (st and "ON" or "OFF"), TextColor3 = C3(255,255,255), Font = Enum.Font.GothamBold, TextSize = 10, LayoutOrder = nextOrd()}, page, 5)
 			local function set(v) st = v; b.BackgroundColor3 = st and GREEN or BG_BTN; b.Text = txt .. ": " .. (st and "ON" or "OFF"); if cb then cb(st) end end
 			b.MouseButton1Click:Connect(function() set(not st) end)
-			return {Set = set, Get = function() return st end}
+			return {Set = set, Get = function() return st end, Obj = b}
 		end
 
 		function Tab:Row(items)
-			local r = mk("Frame", {Size = U2(1,0,0,28), BackgroundTransparency = 1, LayoutOrder = nextOrd()}, page)
+			local r = mk("Frame", {Size = U2(1,0,0,25), BackgroundTransparency = 1, LayoutOrder = nextOrd()}, page)
 			local n = #items
 			for i, it in ipairs(items) do
 				local w = 1 / n
 				if it.Type == "Toggle" then
 					local st = it.Default or false
-					local b = mk("TextButton", {Size = U2(w,-3,1,0), Position = U2((i-1)*w,1.5,0,0), BackgroundColor3 = st and GREEN or BG_BTN, Text = it.Text..": "..(st and "ON" or "OFF"), TextColor3 = C3(255,255,255), Font = Enum.Font.GothamBold, TextSize = 10}, r, 6)
+					local b = mk("TextButton", {Size = U2(w,-2,1,0), Position = U2((i-1)*w,1,0,0), BackgroundColor3 = st and GREEN or BG_BTN, Text = it.Text..": "..(st and "ON" or "OFF"), TextColor3 = C3(255,255,255), Font = Enum.Font.GothamBold, TextSize = 9.5}, r, 5)
 					b.MouseButton1Click:Connect(function() st = not st; b.BackgroundColor3 = st and GREEN or BG_BTN; b.Text = it.Text..": "..(st and "ON" or "OFF"); if it.Callback then it.Callback(st, b) end end)
 				else
-					local b = mk("TextButton", {Size = U2(w,-3,1,0), Position = U2((i-1)*w,1.5,0,0), BackgroundColor3 = it.Color or BG_BTN, Text = it.Text, TextColor3 = C3(255,255,255), Font = Enum.Font.GothamBold, TextSize = 10}, r, 6)
+					local b = mk("TextButton", {Size = U2(w,-2,1,0), Position = U2((i-1)*w,1,0,0), BackgroundColor3 = it.Color or BG_BTN, Text = it.Text, TextColor3 = C3(255,255,255), Font = Enum.Font.GothamBold, TextSize = 9.5}, r, 5)
 					b.MouseButton1Click:Connect(function() if it.Callback then it.Callback(b) end end)
 					if it.OnDown then b.MouseButton1Down:Connect(function() it.OnDown(b) end) end
 					if it.OnUp then
@@ -229,12 +229,13 @@ function Lib:CreateWindow(cfg)
 					end
 				end
 			end
+			return r
 		end
 
 		function Tab:Input(ph, btnTxt, cb)
-			local f = mk("Frame", {Size = U2(1,0,0,28), BackgroundColor3 = BG_DARK, LayoutOrder = nextOrd()}, page, 6)
-			local tb = mk("TextBox", {Size = U2(1,-56,1,-6), Position = U2(0,4,0,3), BackgroundColor3 = BG_IN, PlaceholderText = ph, PlaceholderColor3 = C3(140,145,160), Text = "", TextColor3 = C3(255,255,255), Font = Enum.Font.Gotham, TextSize = 11, ClearTextOnFocus = false}, f, 5)
-			local ok = mk("TextButton", {Size = U2(0,46,1,-6), Position = U2(1,-50,0,3), BackgroundColor3 = BLUE, Text = btnTxt or "OK", TextColor3 = C3(255,255,255), Font = Enum.Font.GothamBold, TextSize = 11}, f, 5)
+			local f = mk("Frame", {Size = U2(1,0,0,25), BackgroundColor3 = BG_DARK, LayoutOrder = nextOrd()}, page, 5)
+			local tb = mk("TextBox", {Size = U2(1,-50,1,-4), Position = U2(0,3,0,2), BackgroundColor3 = BG_IN, PlaceholderText = ph, PlaceholderColor3 = C3(140,145,160), Text = "", TextColor3 = C3(255,255,255), Font = Enum.Font.Gotham, TextSize = 10, ClearTextOnFocus = false}, f, 4)
+			local ok = mk("TextButton", {Size = U2(0,42,1,-4), Position = U2(1,-45,0,2), BackgroundColor3 = BLUE, Text = btnTxt or "OK", TextColor3 = C3(255,255,255), Font = Enum.Font.GothamBold, TextSize = 10}, f, 4)
 			local function sub() if cb then cb(tb.Text, tb) end end
 			ok.MouseButton1Click:Connect(sub)
 			tb.FocusLost:Connect(function(e) if e then sub() end end)
@@ -243,10 +244,10 @@ function Lib:CreateWindow(cfg)
 
 		function Tab:Selector(getItems, onChange)
 			local items, curIdx = {}, 1
-			local f = mk("Frame", {Size = U2(1,0,0,32), BackgroundColor3 = BG_DARK, LayoutOrder = nextOrd()}, page, 6)
-			local prevB = mk("TextButton", {Size = U2(0,30,1,-6), Position = U2(0,3,0,3), BackgroundColor3 = BLUE, Text = "◀", TextColor3 = C3(255,255,255), Font = Enum.Font.GothamBold, TextSize = 12}, f, 5)
-			local nextB = mk("TextButton", {Size = U2(0,30,1,-6), Position = U2(1,-33,0,3), BackgroundColor3 = BLUE, Text = "▶", TextColor3 = C3(255,255,255), Font = Enum.Font.GothamBold, TextSize = 12}, f, 5)
-			local lbl = mk("TextLabel", {Size = U2(1,-72,1,-6), Position = U2(0,36,0,3), BackgroundColor3 = BG_IN, Text = "Trống", TextColor3 = C3(255,255,255), Font = Enum.Font.GothamSemibold, TextSize = 10, ClipsDescendants = true}, f, 5)
+			local f = mk("Frame", {Size = U2(1,0,0,28), BackgroundColor3 = BG_DARK, LayoutOrder = nextOrd()}, page, 5)
+			local prevB = mk("TextButton", {Size = U2(0,26,1,-4), Position = U2(0,2,0,2), BackgroundColor3 = BLUE, Text = "◀", TextColor3 = C3(255,255,255), Font = Enum.Font.GothamBold, TextSize = 11}, f, 4)
+			local nextB = mk("TextButton", {Size = U2(0,26,1,-4), Position = U2(1,-28,0,2), BackgroundColor3 = BLUE, Text = "▶", TextColor3 = C3(255,255,255), Font = Enum.Font.GothamBold, TextSize = 11}, f, 4)
+			local lbl = mk("TextLabel", {Size = U2(1,-62,1,-4), Position = U2(0,31,0,2), BackgroundColor3 = BG_IN, Text = "Trống", TextColor3 = C3(255,255,255), Font = Enum.Font.GothamSemibold, TextSize = 10, ClipsDescendants = true}, f, 4)
 
 			local function render(fire)
 				if #items == 0 then
@@ -281,6 +282,7 @@ function Lib:CreateWindow(cfg)
 
 			refresh(nil)
 			return {
+				Frame = f,
 				Refresh = refresh,
 				Current = function()
 					local it = items[curIdx]
@@ -291,23 +293,23 @@ function Lib:CreateWindow(cfg)
 
 		function Tab:Dropdown(txt, getItems, multi, onChange)
 			local open, sel = false, {}
-			local btn = mk("TextButton", {Size = U2(1,0,0,28), BackgroundColor3 = BG_BTN, Text = txt .. "  ▼", TextColor3 = C3(255,255,255), Font = Enum.Font.GothamSemibold, TextSize = 11, LayoutOrder = nextOrd()}, page, 6)
-			local list = mk("ScrollingFrame", {Size = U2(1,0,0,95), BackgroundColor3 = BG_DARK, BorderSizePixel = 0, ScrollBarThickness = 4, CanvasSize = U2(), AutomaticCanvasSize = Enum.AutomaticSize.Y, Visible = false, LayoutOrder = nextOrd()}, page, 6)
-			mk("UIPadding", {PaddingTop = UDim.new(0,4), PaddingBottom = UDim.new(0,4), PaddingLeft = UDim.new(0,4), PaddingRight = UDim.new(0,4)}, list)
+			local btn = mk("TextButton", {Size = U2(1,0,0,25), BackgroundColor3 = BG_BTN, Text = txt .. "  ▼", TextColor3 = C3(255,255,255), Font = Enum.Font.GothamSemibold, TextSize = 10, LayoutOrder = nextOrd()}, page, 5)
+			local list = mk("ScrollingFrame", {Size = U2(1,0,0,85), BackgroundColor3 = BG_DARK, BorderSizePixel = 0, ScrollBarThickness = 4, CanvasSize = U2(), AutomaticCanvasSize = Enum.AutomaticSize.Y, Visible = false, LayoutOrder = nextOrd()}, page, 5)
+			mk("UIPadding", {PaddingTop = UDim.new(0,3), PaddingBottom = UDim.new(0,3), PaddingLeft = UDim.new(0,3), PaddingRight = UDim.new(0,3)}, list)
 			mk("UIListLayout", {SortOrder = Enum.SortOrder.LayoutOrder, Padding = UDim.new(0,3)}, list)
 
 			local function refresh()
 				for _, c in ipairs(list:GetChildren()) do if c:IsA("GuiObject") then c:Destroy() end end
 				local items = getItems() or {}
 				if #items == 0 then
-					mk("TextLabel", {Size = U2(1,0,0,24), BackgroundTransparency = 1, Text = "Danh sách trống", TextColor3 = C3(160,165,180), Font = Enum.Font.Gotham, TextSize = 11}, list)
+					mk("TextLabel", {Size = U2(1,0,0,22), BackgroundTransparency = 1, Text = "Danh sách trống", TextColor3 = C3(160,165,180), Font = Enum.Font.Gotham, TextSize = 10}, list)
 					return
 				end
 				for _, it in ipairs(items) do
 					local val = type(it) == "table" and it.Value or it
 					local lbl = type(it) == "table" and it.Label or tostring(it)
-					local ib = mk("TextButton", {Size = U2(1,-4,0,23), BackgroundColor3 = sel[val] and GREEN or BG_IN, Text = (sel[val] and "✓ " or "   ") .. lbl, TextColor3 = C3(255,255,255), Font = Enum.Font.Gotham, TextSize = 11, TextXAlignment = Enum.TextXAlignment.Left}, list, 5)
-					mk("UIPadding", {PaddingLeft = UDim.new(0,6)}, ib)
+					local ib = mk("TextButton", {Size = U2(1,-4,0,21), BackgroundColor3 = sel[val] and GREEN or BG_IN, Text = (sel[val] and "✓ " or "   ") .. lbl, TextColor3 = C3(255,255,255), Font = Enum.Font.Gotham, TextSize = 10, TextXAlignment = Enum.TextXAlignment.Left}, list, 4)
+					mk("UIPadding", {PaddingLeft = UDim.new(0,5)}, ib)
 					ib.MouseButton1Click:Connect(function()
 						if multi then sel[val] = not sel[val] or nil else table.clear(sel); sel[val] = true end
 						refresh()
@@ -321,7 +323,7 @@ function Lib:CreateWindow(cfg)
 				btn.Text = txt .. (open and "  ▲" or "  ▼")
 				if open then refresh() end
 			end)
-			return {Refresh = refresh, Selected = sel, SetOpen = function(v) open = v; list.Visible = v; btn.Text = txt .. (v and "  ▲" or "  ▼"); if v then refresh() end end}
+			return {Button = btn, List = list, Refresh = refresh, Selected = sel, SetOpen = function(v) open = v; list.Visible = v; btn.Text = txt .. (v and "  ▲" or "  ▼"); if v then refresh() end end}
 		end
 
 		return Tab
