@@ -1,4 +1,3 @@
-
 local Plrs, UIS, RS = game:GetService("Players"), game:GetService("UserInputService"), game:GetService("RunService")
 local lp, C3, U2 = Plrs.LocalPlayer, Color3.fromRGB, UDim2.new
 local ok, cg = pcall(function() return game:GetService("CoreGui") end)
@@ -54,6 +53,45 @@ end
 
 local Lib = {}
 
+function Lib:CreateFloatButton(cfg)
+	cfg = cfg or {}
+	local gName = cfg.Name or "FloatingCircleGUI"
+	if pg:FindFirstChild(gName) then return nil end
+	local sg = mk("ScreenGui", {Name = gName, ResetOnSpawn = false, ZIndexBehavior = Enum.ZIndexBehavior.Sibling}, pg)
+	local sz = cfg.Size or 56
+	local btn = mk("TextButton", {
+		Size = U2(0, sz, 0, sz),
+		Position = cfg.Pos or U2(0.8, 0, 0.5, 0),
+		BackgroundColor3 = cfg.Color or RED,
+		Text = cfg.Text or "Btn",
+		TextColor3 = C3(255,255,255),
+		Font = Enum.Font.GothamBold,
+		TextSize = 13
+	}, sg)
+	corner(btn, 0, 1)
+	stroke(btn, C3(80,85,105), 1.5)
+	local xb = mk("TextButton", {
+		Size = U2(0, 18, 0, 18),
+		Position = U2(1, -16, 0, -2),
+		BackgroundColor3 = C3(30,32,40),
+		Text = "X",
+		TextColor3 = C3(255,255,255),
+		Font = Enum.Font.GothamBold,
+		TextSize = 10
+	}, btn)
+	corner(xb, 0, 1)
+	local moved = false
+	makeDrag(btn, btn, function(m) moved = m end)
+	btn.MouseButton1Click:Connect(function()
+		if not moved and cfg.Callback then cfg.Callback(btn) end
+	end)
+	xb.MouseButton1Click:Connect(function()
+		if cfg.OnClose then pcall(cfg.OnClose) end
+		sg:Destroy()
+	end)
+	return sg
+end
+
 function Lib:CreateWindow(cfg)
 	cfg = cfg or {}
 	local gName = cfg.Name or "CustomHubGUI"
@@ -96,7 +134,7 @@ function Lib:CreateWindow(cfg)
 	mk("UIPadding", {PaddingTop = UDim.new(0,6), PaddingBottom = UDim.new(0,8), PaddingLeft = UDim.new(0,8), PaddingRight = UDim.new(0,8)}, body)
 	mk("UIListLayout", {SortOrder = Enum.SortOrder.LayoutOrder, Padding = UDim.new(0,5)}, body)
 
-	local tabBar = mk("Frame", {Size = U2(1,0,0,24), BackgroundColor3 = BG_DARK, Visible = false, LayoutOrder = 1}, body, 6)
+	local tabBar = mk("Frame", {Size = U2(1,0,0,22), BackgroundColor3 = BG_DARK, Visible = false, LayoutOrder = 1}, body, 6)
 	local tabHolder = mk("Frame", {Size = U2(1,0,0,0), BackgroundTransparency = 1, AutomaticSize = Enum.AutomaticSize.Y, LayoutOrder = 2}, body)
 
 	local isMin = false
@@ -125,13 +163,18 @@ function Lib:CreateWindow(cfg)
 		local idx = #tabs + 1
 		local page = mk("Frame", {Size = U2(1,0,0,0), BackgroundTransparency = 1, AutomaticSize = Enum.AutomaticSize.Y, Visible = (idx == 1)}, tabHolder)
 		mk("UIListLayout", {SortOrder = Enum.SortOrder.LayoutOrder, Padding = UDim.new(0,5)}, page)
-		local tBtn = mk("TextButton", {Size = U2(1,0,1,-4), BackgroundColor3 = (idx == 1) and BLUE or BG_IN, Text = tName, TextColor3 = (idx == 1) and C3(255,255,255) or C3(185,190,205), Font = Enum.Font.GothamBold, TextSize = 10}, tabBar, 5)
+		local tBtn = mk("TextButton", {
+			Size = U2(1,0,1,-4), BackgroundColor3 = (idx == 1) and BLUE or BG_IN,
+			Text = tName, TextColor3 = (idx == 1) and C3(255,255,255) or C3(185,190,205),
+			Font = Enum.Font.GothamBold, TextSize = 9, ClipsDescendants = true
+		}, tabBar, 5)
 		table.insert(tabs, {Btn = tBtn, Page = page})
 		tabBar.Visible = (#tabs > 1)
+		local pad = (#tabs >= 4) and 2 or 3
 		for i, t in ipairs(tabs) do
 			local w = 1 / #tabs
-			t.Btn.Size = U2(w, -3, 1, -4)
-			t.Btn.Position = U2((i - 1) * w, 1.5, 0, 2)
+			t.Btn.Size = U2(w, -pad, 1, -4)
+			t.Btn.Position = U2((i - 1) * w, pad * 0.5, 0, 2)
 		end
 		tBtn.MouseButton1Click:Connect(function()
 			for _, t in ipairs(tabs) do
@@ -144,6 +187,14 @@ function Lib:CreateWindow(cfg)
 
 		local Tab, ord = {}, 0
 		local function nextOrd() ord += 1; return ord end
+
+		function Tab:Label(txt)
+			local l = mk("TextLabel", {
+				Size = U2(1,0,0,22), BackgroundColor3 = BG_DARK, Text = txt or "",
+				TextColor3 = C3(220,225,235), Font = Enum.Font.GothamSemibold, TextSize = 11, LayoutOrder = nextOrd()
+			}, page, 6)
+			return {Set = function(v) l.Text = v end, Obj = l}
+		end
 
 		function Tab:Button(txt, col, cb)
 			local b = mk("TextButton", {Size = U2(1,0,0,28), BackgroundColor3 = col or BG_BTN, Text = txt, TextColor3 = C3(255,255,255), Font = Enum.Font.GothamBold, TextSize = 11, LayoutOrder = nextOrd()}, page, 6)
@@ -171,6 +222,11 @@ function Lib:CreateWindow(cfg)
 				else
 					local b = mk("TextButton", {Size = U2(w,-3,1,0), Position = U2((i-1)*w,1.5,0,0), BackgroundColor3 = it.Color or BG_BTN, Text = it.Text, TextColor3 = C3(255,255,255), Font = Enum.Font.GothamBold, TextSize = 10}, r, 6)
 					b.MouseButton1Click:Connect(function() if it.Callback then it.Callback(b) end end)
+					if it.OnDown then b.MouseButton1Down:Connect(function() it.OnDown(b) end) end
+					if it.OnUp then
+						b.MouseButton1Up:Connect(function() it.OnUp(b) end)
+						b.MouseLeave:Connect(function() it.OnUp(b) end)
+					end
 				end
 			end
 		end
@@ -183,6 +239,54 @@ function Lib:CreateWindow(cfg)
 			ok.MouseButton1Click:Connect(sub)
 			tb.FocusLost:Connect(function(e) if e then sub() end end)
 			return tb
+		end
+
+		function Tab:Selector(getItems, onChange)
+			local items, curIdx = {}, 1
+			local f = mk("Frame", {Size = U2(1,0,0,32), BackgroundColor3 = BG_DARK, LayoutOrder = nextOrd()}, page, 6)
+			local prevB = mk("TextButton", {Size = U2(0,30,1,-6), Position = U2(0,3,0,3), BackgroundColor3 = BLUE, Text = "◀", TextColor3 = C3(255,255,255), Font = Enum.Font.GothamBold, TextSize = 12}, f, 5)
+			local nextB = mk("TextButton", {Size = U2(0,30,1,-6), Position = U2(1,-33,0,3), BackgroundColor3 = BLUE, Text = "▶", TextColor3 = C3(255,255,255), Font = Enum.Font.GothamBold, TextSize = 12}, f, 5)
+			local lbl = mk("TextLabel", {Size = U2(1,-72,1,-6), Position = U2(0,36,0,3), BackgroundColor3 = BG_IN, Text = "Trống", TextColor3 = C3(255,255,255), Font = Enum.Font.GothamSemibold, TextSize = 10, ClipsDescendants = true}, f, 5)
+
+			local function render(fire)
+				if #items == 0 then
+					lbl.Text = "Không có dữ liệu"
+					if fire and onChange then onChange(nil) end
+					return
+				end
+				curIdx = ((curIdx - 1) % #items) + 1
+				local it = items[curIdx]
+				lbl.Text = type(it) == "table" and it.Label or tostring(it)
+				local val = type(it) == "table" and it.Value or it
+				if fire and onChange then onChange(val) end
+			end
+
+			local function refresh(keepVal)
+				items = getItems() or {}
+				if keepVal ~= nil then
+					for i, it in ipairs(items) do
+						local v = type(it) == "table" and it.Value or it
+						if v == keepVal then curIdx = i break end
+					end
+				end
+				render(true)
+			end
+
+			prevB.MouseButton1Click:Connect(function()
+				if #items > 0 then curIdx = curIdx - 1; if curIdx < 1 then curIdx = #items end; render(true) end
+			end)
+			nextB.MouseButton1Click:Connect(function()
+				if #items > 0 then curIdx = curIdx + 1; if curIdx > #items then curIdx = 1 end; render(true) end
+			end)
+
+			refresh(nil)
+			return {
+				Refresh = refresh,
+				Current = function()
+					local it = items[curIdx]
+					return it and (type(it) == "table" and it.Value or it) or nil
+				end
+			}
 		end
 
 		function Tab:Dropdown(txt, getItems, multi, onChange)
